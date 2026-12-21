@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redundant Network Simulator | PBL</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">RN</span><div><strong>Redundant Network Simulator</strong><small>Computer Networks · PBL Project</small></div></div>
+    <span class="status-pill" id="networkStatus"><i></i> Network Operational</span>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">NETWORK RELIABILITY LAB</p>
+        <h1>Design and Simulation of a<br><em>Redundant Network</em></h1>
+        <p class="lead">Explore how an alternate route keeps communication available when a network link fails.</p>
+      </div>
+      <div class="intro-tag"><span>●</span> Interactive demonstration</div>
+    </section>
+
+    <section class="stats">
+      <article class="stat-card"><span>Network links</span><strong id="linksUp">3 / 3</strong><small>Active connections</small></article>
+      <article class="stat-card"><span>Current route</span><strong id="routeName">Primary</strong><small id="routeDescription">R1 → R2 → R3</small></article>
+      <article class="stat-card"><span>Communication</span><strong class="good" id="commStatus">Available</strong><small>PC-A to PC-B</small></article>
+      <article class="stat-card"><span>Failover events</span><strong id="failoverCount">0</strong><small>Alternative route activations</small></article>
+    </section>
+
+    <section class="workspace">
+      <div class="panel network-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE TOPOLOGY</p><h2>Network layout</h2></div><span class="legend"><b class="line-key up"></b> Active <b class="line-key down"></b> Failed</span></div>
+        <div class="topology-wrap">
+          <svg id="topology" viewBox="0 0 760 430" role="img" aria-label="Three-router redundant network topology">
+            <defs>
+              <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#8aa0b8"/></marker>
+            </defs>
+            <path id="link12" class="link active" d="M250 120 L510 120"/>
+            <path id="link23" class="link active" d="M510 155 L380 310"/>
+            <path id="link13" class="link active backup" d="M250 155 L380 310"/>
+            <g class="endpoint" transform="translate(90 120)"><rect x="-46" y="-28" width="92" height="56" rx="12"/><text y="-2">PC-A</text><text class="sub" y="15">Source</text></g>
+            <path class="local-link" d="M136 120 L207 120"/>
+            <g class="router" transform="translate(250 120)"><rect x="-42" y="-32" width="84" height="64" rx="12"/><text y="5">R1</text></g>
+            <g class="router" transform="translate(510 120)"><rect x="-42" y="-32" width="84" height="64" rx="12"/><text y="5">R2</text></g>
+            <g class="router" transform="translate(380 310)"><rect x="-42" y="-32" width="84" height="64" rx="12"/><text y="5">R3</text></g>
+            <path class="local-link" d="M422 310 L555 310"/>
+            <g class="endpoint" transform="translate(625 310)"><rect x="-46" y="-28" width="92" height="56" rx="12"/><text y="-2">PC-B</text><text class="sub" y="15">Destination</text></g>
+            <text class="edge-label" x="380" y="98">Primary link · R1—R2</text>
+            <text class="edge-label" x="476" y="229">R2—R3</text>
+            <text class="edge-label" x="267" y="229">Backup link · R1—R3</text>
+            <g id="packet" class="packet" visibility="hidden"><circle r="8"/><text x="0" y="4">●</text></g>
+          </svg>
+        </div>
+        <div class="topology-note"><span class="info-icon">i</span><span>Three routers form a triangle. The direct R1–R3 connection provides an alternate route if R1–R2 or R2–R3 fails.</span></div>
+      </div>
+
+      <aside class="panel controls-panel">
+        <p class="eyebrow">CONTROL CENTER</p><h2>Run a scenario</h2>
+        <p class="muted">Switch a link off to observe route recovery.</p>
+        <div class="control-group">
+          <label for="failureSelect">Choose a link to fail</label>
+          <select id="failureSelect"><option value="link12">R1 — R2 (Primary)</option><option value="link23">R2 — R3</option><option value="link13">R1 — R3 (Backup)</option></select>
+          <button class="btn danger" id="failBtn">Simulate link failure</button>
+          <button class="btn secondary" id="restoreBtn">Restore all links</button>
+        </div>
+        <div class="divider"></div>
+        <div class="control-group">
+          <label>Connectivity test</label>
+          <button class="btn primary" id="pingBtn">▶ Run ping test</button>
+          <div id="pingResult" class="ping-result">Ready to test PC-A → PC-B.</div>
+        </div>
+        <div class="divider"></div>
+        <div class="control-group">
+          <label>What this demonstrates</label>
+          <ul class="feature-list"><li>Redundant network paths</li><li>Link failure and recovery</li><li>Route selection and connectivity</li></ul>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="panel-heading"><div><p class="eyebrow">EVENT MONITOR</p><h2>Simulation log</h2></div><button class="text-btn" id="clearLog">Clear log</button></div>
+      <div id="eventLog" class="event-log" aria-live="polite"><div class="log-entry"><time>READY</time><span>Network initialized. All three router links are active.</span><b class="tag success">INFO</b></div></div>
+    </section>
+
+    <section class="explain-grid">
+      <article><span class="number">01</span><h3>Normal operation</h3><p>Traffic follows the primary path R1 → R2 → R3 when all required links are available.</p></article>
+      <article><span class="number">02</span><h3>Link failure</h3><p>When a link is disabled, the simulator checks whether another connected path is available.</p></article>
+      <article><span class="number">03</span><h3>Failover</h3><p>If an alternate path exists, communication continues through that route instead of stopping.</p></article>
+    </section>
+    <footer>Academic demonstration · Browser-based network redundancy model · Not a real router or packet-level network emulator.</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
